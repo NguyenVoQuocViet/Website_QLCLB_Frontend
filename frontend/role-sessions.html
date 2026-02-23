@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vai trò buổi sinh hoạt - QLCLB</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script>try{var _u=JSON.parse(localStorage.getItem('user')||'{}');var _r=(_u.roleName||'').toLowerCase();if(_r==='admin'||_r==='quản trị viên'){document.documentElement.classList.add('role-admin-pre');}}catch(e){}</script>
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="./img/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./img/favicon/favicon-16x16.png" />
+    <link rel="manifest" href="./img/favicon/site.webmanifest" />
+    <script>if(localStorage.getItem("darkMode")==="1"){document.documentElement.setAttribute("data-theme","dark");}</script>
+</head>
+<body>
+    <div class="app-layout">
+        <div class="main-content">
+            <header class="top-header">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Thu gọn sidebar">☰</button>
+                    <h2 class="page-title">Quản lý Vai trò buổi sinh hoạt</h2>
+                </div>
+                <button class="dark-mode-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Chuyển đổi giao diện tối/sáng">🌙</button>
+            </header>
+
+            <div class="page-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🏷️ Danh sách Vai trò</h3>
+                        <div class="toolbar">
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="searchInput" placeholder="Tìm vai trò...">
+                            </div>
+                            <button class="btn btn-primary" onclick="openAddRoleSessionModal()">
+                                + Thêm vai trò
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:60px">#</th>
+                                    <th>Tên vai trò</th>
+                                    <th style="width:140px">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roleSessionsTable">
+                                <tr>
+                                    <td colspan="3">
+                                        <div class="loading-spinner"><div class="spinner"></div></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Role Session Modal -->
+    <div class="modal-overlay" id="roleSessionModal">
+        <div class="modal" style="max-width:440px">
+            <div class="modal-header">
+                <h3 id="roleSessionModalTitle">Thêm vai trò</h3>
+                <button class="modal-close" onclick="closeModal('roleSessionModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="roleSessionFormAlert" class="alert"></div>
+                <form id="roleSessionForm">
+                    <input type="hidden" id="roleSessionId">
+                    <div class="form-group">
+                        <label for="roleSessionName">Tên vai trò *</label>
+                        <input type="text" id="roleSessionName" placeholder="VD: Chính giảng, Trợ giảng..." required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('roleSessionModal')">Hủy</button>
+                <button class="btn btn-primary" onclick="saveRoleSession()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="deleteConfirmModal">
+        <div class="modal" style="max-width:400px">
+            <div class="modal-header">
+                <h3>Xác nhận xóa</h3>
+                <button class="modal-close" onclick="closeModal('deleteConfirmModal')">✕</button>
+            </div>
+            <div class="modal-body" style="padding:24px">
+                <p>Bạn có chắc chắn muốn xóa vai trò <strong id="deleteRoleName"></strong>?</p>
+                <p style="color:var(--danger);margin-top:8px;font-size:0.9em">Hành động này không thể hoàn tác.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('deleteConfirmModal')">Hủy</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDeleteRoleSession()">Xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/role-sessions.js"></script>
+</body>
+</html>

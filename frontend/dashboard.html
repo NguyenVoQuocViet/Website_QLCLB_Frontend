@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan - QLCLB</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script>try{var _u=JSON.parse(localStorage.getItem('user')||'{}');var _r=(_u.roleName||'').toLowerCase();if(_r==='admin'||_r==='quản trị viên'){document.documentElement.classList.add('role-admin-pre');}}catch(e){}</script>
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="./img/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./img/favicon/favicon-16x16.png" />
+    <link rel="manifest" href="./img/favicon/site.webmanifest" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>if(localStorage.getItem("darkMode")==="1"){document.documentElement.setAttribute("data-theme","dark");}</script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar injected by JS -->
+
+        <div class="main-content">
+            <header class="top-header">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Thu gọn sidebar">☰</button>
+                    <h2 class="page-title">Tổng quan</h2>
+                </div>
+                <button class="dark-mode-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Chuyển đổi giao diện tối/sáng">🌙</button>
+            </header>
+
+            <div class="page-content">
+                <!-- Thống kê -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">👥</div>
+                        <div class="stat-value" id="totalMembers">—</div>
+                        <div class="stat-label">Tổng thành viên</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">✅</div>
+                        <div class="stat-value" id="activeMembers">—</div>
+                        <div class="stat-label">Đang hoạt động</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📅</div>
+                        <div class="stat-value" id="totalSessions">—</div>
+                        <div class="stat-label">Buổi sinh hoạt</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange" style="background:var(--warning-light);color:var(--warning)">🎯</div>
+                        <div class="stat-value" id="totalActivities">—</div>
+                        <div class="stat-label">Hoạt động khác</div>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ thống kê -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📈 Số lượng thành viên tham gia</h3>
+                    </div>
+                    <div class="card-body" id="chartCardBody" style="padding:16px 24px;overflow-x:auto;overflow-y:hidden;">
+                        <div id="chartInner" style="min-height:380px;">
+                            <canvas id="memberActivityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thao tác nhanh -->
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3>⚡ Thao tác nhanh</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <a href="sessions.html" class="quick-action-card">
+                                <div class="action-icon">📅</div>
+                                <div class="action-title">Buổi sinh hoạt</div>
+                                <div class="action-desc">Xem danh sách buổi sinh hoạt</div>
+                            </a>
+                            <a href="members.html" class="quick-action-card">
+                                <div class="action-icon">👥</div>
+                                <div class="action-title">Thành viên</div>
+                                <div class="action-desc">Xem danh sách thành viên CLB</div>
+                            </a>
+                            <a href="role-sessions.html" class="quick-action-card admin-only">
+                                <div class="action-icon">🏷️</div>
+                                <div class="action-title">Vai trò</div>
+                                <div class="action-desc">Quản lý vai trò buổi sinh hoạt</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thành viên mới nhất -->
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3>👥 Thành viên mới nhất</h3>
+                        <a href="members.html" class="btn btn-outline btn-sm">Xem tất cả →</a>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>MSSV</th>
+                                    <th>Họ tên</th>
+                                    <th>Lớp</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentMembersTable">
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="loading-spinner"><div class="spinner"></div></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

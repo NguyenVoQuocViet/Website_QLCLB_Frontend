@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoạt động khác - QLCLB</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script>try{var _u=JSON.parse(localStorage.getItem('user')||'{}');var _r=(_u.roleName||'').toLowerCase();if(_r==='admin'||_r==='quản trị viên'){document.documentElement.classList.add('role-admin-pre');}}catch(e){}</script>
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/sessions.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="./img/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./img/favicon/favicon-16x16.png" />
+    <link rel="manifest" href="./img/favicon/site.webmanifest" />
+    <script>if(localStorage.getItem("darkMode")==="1"){document.documentElement.setAttribute("data-theme","dark");}</script>
+</head>
+<body>
+    <div class="app-layout">
+        <div class="main-content">
+            <header class="top-header">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Thu gọn sidebar">☰</button>
+                    <h2 class="page-title">Quản lý Hoạt động khác</h2>
+                </div>
+                <button class="dark-mode-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Chuyển đổi giao diện tối/sáng">🌙</button>
+            </header>
+
+            <div class="page-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="dropdown-title">
+                            <h3 class="dropdown-trigger" onclick="this.parentElement.classList.toggle('open')">🎯 Danh sách Hoạt động <span class="dropdown-arrow">▾</span></h3>
+                            <div class="dropdown-menu">
+                                <a href="sessions.html" class="dropdown-item">📅 Buổi sinh hoạt</a>
+                                <a href="activities.html" class="dropdown-item active">🎯 Hoạt động khác</a>
+                            </div>
+                        </div>
+                        <div class="toolbar">
+                            <button class="btn btn-primary admin-only" onclick="openAddSessionModal()">
+                                + Tạo hoạt động
+                            </button>
+                        </div>
+                    </div>
+                    <div class="session-filters">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="sessionSearchInput" placeholder="Tìm tên hoạt động...">
+                        </div>
+                        <div class="date-range-filter">
+                            <label>Từ</label>
+                            <input type="date" id="sessionDateFrom">
+                            <label>Đến</label>
+                            <input type="date" id="sessionDateTo">
+                            <button class="btn btn-outline btn-sm" onclick="clearDateFilter()" title="Xóa lọc">✕</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tên hoạt động</th>
+                                    <th>Ngày</th>
+                                    <th>Địa điểm</th>
+                                    <th>Số lượng tối đa</th>
+                                    <th>Tham gia</th>
+                                    <th>Vắng</th>
+                                    <th>Người phụ trách</th>
+                                    <th class="admin-only">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionsTable">
+                                <tr>
+                                    <td colspan="8">
+                                        <div class="loading-spinner"><div class="spinner"></div></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Activity Modal -->
+    <div class="modal-overlay" id="sessionModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="sessionModalTitle">Tạo hoạt động</h3>
+                <button class="modal-close" onclick="closeModal('sessionModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="sessionFormAlert" class="alert"></div>
+                <form id="sessionForm">
+                    <input type="hidden" id="sessionId">
+                    <div class="form-group">
+                        <label for="sessionName">Tên hoạt động *</label>
+                        <input type="text" id="sessionName" placeholder="VD: Seminar AI, Workshop Git..." required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sessionDate">Ngày</label>
+                            <input type="date" id="sessionDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="sessionLocation">Địa điểm</label>
+                            <input type="text" id="sessionLocation" placeholder="VD: Phòng A101">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionMaxParticipants">Số lượng tối đa</label>
+                        <input type="number" id="sessionMaxParticipants" value="50" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Người phụ trách</label>
+                        <div id="instructorsContainer"></div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addInstructorRow()" style="margin-top:8px;">
+                            + Thêm người phụ trách
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('sessionModal')">Hủy</button>
+                <button class="btn btn-primary" id="saveSessionBtn" onclick="saveSession()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Detail / Attendees Modal -->
+    <div class="modal-overlay" id="sessionDetailModal">
+        <div class="modal" style="max-width:650px">
+            <div class="modal-header">
+                <h3 id="sessionDetailTitle">Chi tiết hoạt động</h3>
+                <button class="modal-close" onclick="closeModal('sessionDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" style="padding:16px 24px;">
+                <div id="sessionDetailInfo" style="margin-bottom:16px;"></div>
+                <div class="list-toolbar">
+                    <div class="list-toolbar-left">
+                        <select id="sessionRoleFilter" onchange="renderSessionAttendees()">
+                            <option value="">Tất cả vai trò</option>
+                        </select>
+                        <button class="btn btn-outline btn-sm sort-toggle" id="sessionSortBtn" onclick="toggleSessionSort()">
+                            Tên A→Z
+                        </button>
+                    </div>
+                    <span class="list-count" id="sessionAttendeeCount"></span>
+                </div>
+                <div class="attendee-list-container">
+                    <table class="attendee-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px"></th>
+                                <th>MSSV</th>
+                                <th>Họ tên</th>
+                                <th>Lớp</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionAttendeesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('sessionDetailModal')">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div class="modal-overlay" id="attendanceModal">
+        <div class="modal attendance-modal">
+            <div class="modal-header">
+                <h3 id="attendanceModalTitle">Điểm danh</h3>
+                <button class="modal-close" onclick="closeModal('attendanceModal')">✕</button>
+            </div>
+            <div class="modal-body" style="padding: 16px 24px;">
+                <div class="attendance-search">
+                    <input type="text" id="attendanceSearch" placeholder="🔍 Tìm kiếm theo MSSV hoặc tên..." oninput="filterAttendanceList()">
+                </div>
+                <div class="attendance-summary" id="attendanceSummary"></div>
+                <div class="attendance-bulk-actions">
+                    <button class="btn btn-success btn-sm" onclick="bulkAttendance('Có mặt')">✅ Chọn tất cả có mặt</button>
+                    <button class="btn btn-danger btn-sm" onclick="bulkAttendance('Vắng')">❌ Chọn tất cả vắng</button>
+                    <button class="btn btn-secondary btn-sm" onclick="bulkAttendance('')">↩ Bỏ chọn tất cả</button>
+                </div>
+                <div class="attendance-list-container">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Họ và tên</th>
+                                <th>Lớp</th>
+                                <th class="att-col">Có mặt</th>
+                                <th class="att-col">Vắng</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('attendanceModal')">Đóng</button>
+                <button class="btn btn-primary" id="saveAttendanceBtn" onclick="saveAttendance()">💾 Lưu điểm danh</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>window.PAGE_MODE = 'activity';</script>
+    <script src="js/sessions.js"></script>
+</body>
+</html>
